@@ -135,15 +135,42 @@ for i in $(seq 1 50); do curl -s -o /dev/null "$FRONTEND/"; done
 
 The Redis command-rate and client panels will react within ~15s (the scrape interval).
 
-## Verify the monitoring pipeline
+## Verify Guestbook metrics are scraped by Prometheus
+
+The Redis exporter exposes Guestbook backend metrics, and a **ServiceMonitor**
+(`monitoring.coreos.com/v1`) tells the Prometheus Operator to scrape it. To confirm
+the pipeline end-to-end:
 
 ```bash
-# ServiceMonitor target is being scraped:
-kubectl -n monitoring exec sts/prometheus-kps-kube-promethe-prometheus -c prometheus -- \
+# The Prometheus pod name carries a Helm-release suffix — look it up by label.
+PROM=$(kubectl -n monitoring get pod -l app.kubernetes.io/name=prometheus \
+  -o jsonpath='{.items[0].metadata.name}')
+
+# 1) Is Prometheus successfully scraping the redis-exporter target?
+#    A result value of "1" means the target is UP (being scraped).
+kubectl -n monitoring exec "$PROM" -c prometheus -- \
+  wget -qO- 'http://localhost:9090/api/v1/query?query=up{job="redis-exporter"}'
+
+# 2) Are the Guestbook backend metrics actually present in Prometheus?
+kubectl -n monitoring exec "$PROM" -c prometheus -- \
   wget -qO- 'http://localhost:9090/api/v1/query?query=redis_commands_processed_total'
 
-# Grafana is healthy:
-curl -s -u admin:admin http://localhost:30080/api/health
+# 3) Confirm the scrape pool comes from our ServiceMonitor (default/redis-exporter):
+kubectl -n monitoring exec "$PROM" -c prometheus -- \
+  wget -qO- 'http://localhost:9090/api/v1/targets?state=active' | grep -o 'serviceMonitor/default/redis-exporter/0'
+```
+
+Prefer the UI? Port-forward Prometheus and open the **Targets** page:
+
+```bash
+kubectl -n monitoring port-forward "$PROM" 9090:9090
+# Browse http://localhost:9090/targets and find serviceMonitor/default/redis-exporter — State: UP
+```
+
+Grafana itself:
+
+```bash
+curl -s -u admin:admin http://localhost:30080/api/health        # {"database":"ok",...}
 ```
 
 ## Tear down
