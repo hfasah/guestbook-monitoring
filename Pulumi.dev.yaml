@@ -1,0 +1,4 @@
+encryptionsalt: v1:1gkEyVZMYTI=:v1:+jqUA2vyJi+WEXZZ:oTnc9jH2d7F1N3k8nfXasbLFcrQesw==
+config:
+  guestbook-monitoring:serviceType: LoadBalancer
+  kubernetes:context: orbstack

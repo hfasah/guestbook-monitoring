@@ -1,0 +1,12 @@
+# Python
+/venv/
+__pycache__/
+*.pyc
+*.egg-info/
+
+*.log
+.DS_Store
+
+# Pulumi local state (do not commit cluster state / secrets)
+.pulumi/
+Pulumi.*.yaml.bak

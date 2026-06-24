@@ -1,0 +1,6 @@
+name: guestbook-monitoring
+runtime:
+  name: python
+  options:
+    virtualenv: venv
+description: Pulumi Kubernetes Guestbook extended with Prometheus + Grafana monitoring.
