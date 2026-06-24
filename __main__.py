@@ -1,6 +1,6 @@
 """Composes the full stack:
-  Phase 1   — base Guestbook (Redis leader/follower + PHP frontend).
-  Phases 2-5 — Prometheus + Grafana monitoring, Redis exporter + ServiceMonitor,
+  — base Guestbook (Redis leader/follower + PHP frontend).
+  — Prometheus + Grafana monitoring, Redis exporter + ServiceMonitor,
                Grafana exposed via NodePort, and a provisioned dashboard.
 """
 import pulumi
